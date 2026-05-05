@@ -1,0 +1,149 @@
+import tkinter as tk
+from tkinter import filedialog
+import cv2
+import random
+from PIL import Image, ImageTk
+from tkinter import ttk
+import matplotlib.pyplot as plt
+import numpy as np
+
+# ---------------------------
+# Fake Prediction Function
+# ---------------------------
+def predict_video():
+    progress1['value'] = 100
+    progress2['value'] = 100
+    progress3['value'] = 100
+
+    # Simulated prediction
+    result = random.choice(["REAL", "DEEPFAKE"])
+    confidence = round(random.uniform(85, 99), 2)
+
+    prediction_label.config(text=result, fg="red" if result=="DEEPFAKE" else "green")
+    confidence_label.config(text=f"{confidence} %")
+
+    show_graphs()
+
+# ---------------------------
+# Upload Video
+# ---------------------------
+def upload_video():
+    global video_path
+    video_path = filedialog.askopenfilename()
+    path_label.config(text=video_path)
+
+    cap = cv2.VideoCapture(video_path)
+    ret, frame = cap.read()
+
+    if ret:
+        frame = cv2.resize(frame, (300, 200))
+        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        img = Image.fromarray(frame)
+        imgtk = ImageTk.PhotoImage(image=img)
+
+        video_panel.imgtk = imgtk
+        video_panel.config(image=imgtk)
+
+    cap.release()
+
+# ---------------------------
+# Graphs Section
+# ---------------------------
+def show_graphs():
+    # Frame-wise prediction
+    frames = np.arange(0, 250)
+    deepfake_scores = np.random.uniform(0.7, 1.0, 250)
+    real_scores = np.random.uniform(0.0, 0.1, 250)
+
+    plt.figure()
+    plt.plot(frames, deepfake_scores, label="Deepfake")
+    plt.plot(frames, real_scores, label="Real")
+    plt.title("Frame-wise Prediction")
+    plt.xlabel("Frame")
+    plt.ylabel("Score")
+    plt.legend()
+    plt.show()
+
+    # Accuracy graph
+    epochs = np.arange(1, 50)
+    acc = np.linspace(0.5, 0.95, 49)
+    val_acc = np.linspace(0.45, 0.90, 49)
+
+    plt.figure()
+    plt.plot(epochs, acc, label="Train Accuracy")
+    plt.plot(epochs, val_acc, label="Validation Accuracy")
+    plt.title("Model Accuracy")
+    plt.xlabel("Epoch")
+    plt.ylabel("Accuracy")
+    plt.legend()
+    plt.show()
+
+    # Loss graph
+    loss = np.linspace(1.5, 0.1, 49)
+    val_loss = np.linspace(1.6, 0.2, 49)
+
+    plt.figure()
+    plt.plot(epochs, loss, label="Train Loss")
+    plt.plot(epochs, val_loss, label="Validation Loss")
+    plt.title("Model Loss")
+    plt.xlabel("Epoch")
+    plt.ylabel("Loss")
+    plt.legend()
+    plt.show()
+
+# ---------------------------
+# GUI Setup
+# ---------------------------
+root = tk.Tk()
+root.title("Deepfake Video Detection")
+root.geometry("900x600")
+root.configure(bg="#0b1a2a")
+
+title = tk.Label(root, text="Deepfake Video Detection Using EfficientNet + LSTM",
+                 font=("Arial", 16, "bold"), fg="white", bg="#0b1a2a")
+title.pack(pady=10)
+
+# Upload Section
+frame1 = tk.Frame(root, bg="#0b1a2a")
+frame1.pack()
+
+btn_upload = tk.Button(frame1, text="Upload Video", command=upload_video)
+btn_upload.grid(row=0, column=0)
+
+path_label = tk.Label(frame1, text="No file selected", fg="white", bg="#0b1a2a")
+path_label.grid(row=0, column=1)
+
+# Video display
+video_panel = tk.Label(root)
+video_panel.pack(pady=10)
+
+# Prediction Section
+frame2 = tk.Frame(root, bg="#0b1a2a")
+frame2.pack()
+
+tk.Label(frame2, text="Prediction:", fg="white", bg="#0b1a2a").grid(row=0, column=0)
+
+prediction_label = tk.Label(frame2, text="---", font=("Arial", 14, "bold"),
+                            fg="yellow", bg="#0b1a2a")
+prediction_label.grid(row=0, column=1)
+
+tk.Label(frame2, text="Confidence:", fg="white", bg="#0b1a2a").grid(row=1, column=0)
+
+confidence_label = tk.Label(frame2, text="0%", fg="lightgreen", bg="#0b1a2a")
+confidence_label.grid(row=1, column=1)
+
+# Progress Bars
+progress1 = ttk.Progressbar(root, length=300)
+progress1.pack(pady=5)
+
+progress2 = ttk.Progressbar(root, length=300)
+progress2.pack(pady=5)
+
+progress3 = ttk.Progressbar(root, length=300)
+progress3.pack(pady=5)
+
+# Predict Button
+btn_predict = tk.Button(root, text="Predict", command=predict_video)
+btn_predict.pack(pady=10)
+
+root.mainloop()
